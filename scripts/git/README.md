@@ -145,6 +145,121 @@ Configure Git to use commit message template.
 # <footer>
 ```
 
+### 7. `update-changelog.sh`
+
+Interactive script to add entries to CHANGELOG.md.
+
+**Usage:**
+```bash
+./scripts/git/update-changelog.sh
+```
+
+**When to use:**
+- After completing a feature
+- After fixing a bug
+- When making notable changes
+- Before creating a release
+
+**What it does:**
+1. Prompts for change type (Added, Changed, Fixed, etc.)
+2. Prompts for description
+3. Shows preview of entry
+4. Adds entry to [Unreleased] section in CHANGELOG.md
+5. Provides commit instructions
+
+**Change types:**
+- Added - New features
+- Changed - Changes to existing functionality
+- Deprecated - Soon-to-be removed features
+- Removed - Removed features
+- Fixed - Bug fixes
+- Security - Security improvements
+
+### 8. `create-release.sh`
+
+Automate the release process from develop → staging → main.
+
+**Usage:**
+```bash
+./scripts/git/create-release.sh
+```
+
+**When to use:**
+- Creating a new version release
+- After completing a milestone
+- For production deployments
+
+**What it does:**
+1. Creates release branch from develop
+2. Updates CHANGELOG.md with version and date
+3. Commits changelog changes
+4. Merges to staging for testing
+5. Prompts for testing confirmation
+6. Merges to main (after testing)
+7. Creates git tag with version
+8. Merges back to develop
+9. Cleans up release branch
+10. Provides push instructions
+
+**Release types:**
+- Major (X.0.0) - Breaking changes
+- Minor (0.X.0) - New features (backward compatible)
+- Patch (0.0.X) - Bug fixes
+
+⚠️ **Important**: Test thoroughly on staging before confirming merge to main
+
+### 9. `validate-commit-msg.sh`
+
+Validate commit messages follow conventional format.
+
+**Usage as Git Hook:**
+```bash
+cp scripts/git/validate-commit-msg.sh .git/hooks/commit-msg
+chmod +x .git/hooks/commit-msg
+```
+
+**Usage Standalone:**
+```bash
+./scripts/git/validate-commit-msg.sh <commit-msg-file>
+```
+
+**What it validates:**
+- Conventional commit format: `<type>(<scope>): <subject>`
+- Valid types: feat, fix, docs, style, refactor, test, chore, hotfix
+- Subject must be present
+- Warns if subject > 72 characters
+
+**When to use:**
+- Install as Git hook for automatic validation
+- Use standalone to test commit messages
+- For CI/CD validation
+
+### 10. `view-history.sh`
+
+Interactive Git history viewer with multiple views.
+
+**Usage:**
+```bash
+./scripts/git/view-history.sh
+```
+
+**Views available:**
+1. Compact log - Oneline format, last 20 commits
+2. Detailed log - Pretty format with dates and authors
+3. Graph view - Visual branch graph
+4. By author - Filter by contributor
+5. By file - History of specific file
+6. Changes today - Commits since midnight
+7. Changes this week - Last 7 days
+8. Release tags - List all version tags
+9. Custom range - Specify commit range
+
+**When to use:**
+- Reviewing recent work
+- Tracking file changes
+- Viewing team contributions
+- Checking release history
+
 ## Quick Workflow Examples
 
 ### Starting a New Feature
@@ -206,6 +321,43 @@ git push origin hotfix/critical-bug
 # Review and confirm deletion
 ```
 
+### Release Workflow
+
+```bash
+# Update changelog throughout development
+./scripts/git/update-changelog.sh
+
+# View recent changes
+./scripts/git/view-history.sh
+
+# Create release when ready
+./scripts/git/create-release.sh
+# Enter version: 1.0.0
+# Test on staging
+# Confirm merge to main
+
+# Push release
+git push origin main develop staging
+git push origin v1.0.0
+```
+
+### History Management
+
+```bash
+# View recent commits
+./scripts/git/view-history.sh
+# Select: 1 (Compact log)
+
+# View changes today
+./scripts/git/view-history.sh
+# Select: 6 (Changes today)
+
+# Track file history
+./scripts/git/view-history.sh
+# Select: 5 (By file)
+# Enter: path/to/file.py
+```
+
 ## Commit Message Guidelines
 
 All scripts encourage conventional commit format:
@@ -248,20 +400,39 @@ chmod +x scripts/git/*.sh
 # 2. Setup commit message template
 ./scripts/git/setup-commit-template.sh
 
-# 3. Verify setup
+# 3. (Optional) Setup commit message validation hook
+cp scripts/git/validate-commit-msg.sh .git/hooks/commit-msg
+chmod +x .git/hooks/commit-msg
+
+# 4. Verify setup
 git config commit.template  # Should show path to .gitmessage
 ```
+
+### Changelog Setup
+
+The CHANGELOG.md file is already created at the root of the repository.
+
+**Workflow:**
+1. Update after each feature: `./scripts/git/update-changelog.sh`
+2. Review before release: `cat CHANGELOG.md`
+3. Create release: `./scripts/git/create-release.sh`
 
 ### Optional: Add Aliases
 
 Add to your `~/.bashrc` or `~/.zshrc`:
 
 ```bash
+# Branch management
 alias gfeat='~/path/to/MailU/scripts/git/create-feature-branch.sh'
 alias ghotfix='~/path/to/MailU/scripts/git/create-hotfix-branch.sh'
 alias gfinish='~/path/to/MailU/scripts/git/finish-feature.sh'
 alias gsync='~/path/to/MailU/scripts/git/daily-sync.sh'
 alias gclean='~/path/to/MailU/scripts/git/cleanup-branches.sh'
+
+# History and releases
+alias gchangelog='~/path/to/MailU/scripts/git/update-changelog.sh'
+alias grelease='~/path/to/MailU/scripts/git/create-release.sh'
+alias ghistory='~/path/to/MailU/scripts/git/view-history.sh'
 ```
 
 Then you can use:
@@ -269,6 +440,9 @@ Then you can use:
 gfeat my-new-feature
 gsync
 gfinish
+gchangelog
+ghistory
+grelease
 ```
 
 ## Script Requirements
@@ -281,6 +455,21 @@ Optional but recommended:
 - `pytest` - for running tests in `finish-feature.sh`
 - `ruff` - for linting in `finish-feature.sh`
 - `gh` (GitHub CLI) - for enhanced GitHub operations
+
+## Available Scripts Summary
+
+| Script | Purpose | Usage Frequency |
+|--------|---------|-----------------|
+| `create-feature-branch.sh` | Create feature branches | Per feature |
+| `create-hotfix-branch.sh` | Create hotfix branches | Rare |
+| `finish-feature.sh` | Prepare for PR | Per feature |
+| `daily-sync.sh` | Sync with develop | Daily |
+| `cleanup-branches.sh` | Remove merged branches | Weekly |
+| `setup-commit-template.sh` | Configure template | Once |
+| `update-changelog.sh` | Add changelog entries | Per change |
+| `create-release.sh` | Create releases | Per release |
+| `validate-commit-msg.sh` | Validate commits | Per commit (hook) |
+| `view-history.sh` | View git history | As needed |
 
 ## Troubleshooting
 
@@ -314,16 +503,26 @@ Fix the failing tests before creating PR. The script enforces quality checks.
 - [Branching Strategy](../../Docs/Git_strategy_branch_documentation_history/01_branching_strategy.md)
 - [Code Push Strategy](../../Docs/Git_strategy_branch_documentation_history/02_code_push_strategy.md)
 - [GitHub Setup Guide](../../Docs/Git_strategy_branch_documentation_history/GITHUB_SETUP.md)
+- [Git History Implementation](../../Docs/Git_strategy_branch_documentation_history/GIT_HISTORY_IMPLEMENTATION.md)
 - [Git Commands Reference](../../Docs/Git_strategy_branch_documentation_history/19_git_commands_reference.md)
+- [Quick Reference](./QUICK_REFERENCE.md)
+
+## Related Files
+
+- `CHANGELOG.md` - Version history (root directory)
+- `.gitmessage` - Commit message template
+- `GIT_WORKFLOW_QUICKSTART.md` - Quick start guide
 
 ## Support
 
 For issues or suggestions:
 1. Check the troubleshooting section above
 2. Review the branching strategy documentation
-3. Open an issue on GitHub
+3. Check GIT_HISTORY_IMPLEMENTATION.md for changelog and release help
+4. Open an issue on GitHub
 
 ---
 
 **Maintained by**: MailU Development Team  
-**Last Updated**: January 2026
+**Last Updated**: January 2026  
+**Scripts**: 10 total (6 workflow + 4 history management)
