@@ -1,0 +1,50 @@
+# Streamlit Configuration for MailU
+# This configuration optimizes the app and reduces unnecessary warnings
+
+[theme]
+# Custom theme colors matching our UI design
+primaryColor = "#667eea"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f0f2f6"
+textColor = "#2c3e50"
+font = "sans serif"
+
+[server]
+# Server configuration
+headless = true
+runOnSave = true
+port = 8501
+enableCORS = false
+enableXsrfProtection = true
+
+[browser]
+# Browser configuration
+gatherUsageStats = false
+serverAddress = "localhost"
+serverPort = 8501
+
+[client]
+# Client-side configuration to improve performance
+showErrorDetails = true
+toolbarMode = "minimal"
+
+[runner]
+# Script runner configuration
+magicEnabled = true
+fastReruns = true
+
+[logger]
+# Logging configuration - reduce framework warnings in console
+level = "error"
+messageFormat = "%(asctime)s %(message)s"
+
+[deprecation]
+# Handle deprecation warnings
+showfileUploaderEncoding = false
+showImageFormat = false
+showPyplotGlobalUse = false
+
+# Note about console warnings:
+# Some browser console warnings (CSP, form fields, labels) are from 
+# Streamlit/Plotly frameworks and cannot be eliminated. They are 
+# non-breaking and documented in docs/BROWSER_CONSOLE_WARNINGS.md

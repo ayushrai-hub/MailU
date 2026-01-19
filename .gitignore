@@ -1,0 +1,81 @@
+# OpenMemory - IDE/Assistant specific rules
+.cursor/rules/openmemory.mdc
+
+# Environment and secrets
+.env
+.env.local
+.env.*
+!.env.example
+credentials.json
+client_secret_*.json
+client_secret_*_*.json
+token.json
+*.enc
+
+# Virtual environment
+venv/
+env/
+ENV/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+mailu.db
+
+# Data directories (keep structure, ignore contents)
+data/raw/*
+data/processed/*
+data/chroma_data/*
+data/attachments/*
+logs/*.log
+!data/.gitkeep
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/chroma_data/.gitkeep
+!data/attachments/.gitkeep
+
+# Backups
+backups/
+*.backup
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Models (too large for git)
+models/*.bin
+models/*.pt
+models/*.onnx
+
+# Temporary
+tmp/
+temp/
+*.tmp
+
+# Logs
+*.log
+logs/

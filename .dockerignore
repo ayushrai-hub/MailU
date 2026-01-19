@@ -1,0 +1,78 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Logs
+*.log
+logs/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+mailu.db
+
+# Data (keep structure, ignore contents)
+data/raw/*
+data/processed/*
+data/chroma_data/*
+data/attachments/*
+
+# Models (too large for git)
+models/*.bin
+models/*.pt
+models/*.onnx
+
+# Environment and secrets
+.env
+.env.local
+.env.*
+!.env.example
+credentials.json
+client_secret_*.json
+token.json
+*.enc
+
+# Git
+.git/
+.gitignore
+
+# Documentation
+*.md
+!README.md
+Docs/
+
+# Reports
+reports/
+htmlcov/
+
+# Temporary
+tmp/
+temp/
+*.tmp

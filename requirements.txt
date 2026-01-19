@@ -1,0 +1,78 @@
+# Core
+python-dotenv==1.0.0
+pydantic==2.5.0
+pydantic-settings==2.1.0
+
+# Gmail API
+google-auth-oauthlib==1.2.0
+google-auth-httplib2==0.2.0
+google-api-python-client==2.108.0
+
+# Email Parsing
+beautifulsoup4==4.12.2
+lxml==5.1.0
+html2text==2020.1.16
+email-validator==2.1.0
+
+# Database
+sqlalchemy>=2.0.45  # Updated for Python 3.14 compatibility
+alembic==1.13.0  # Database migrations
+# psycopg2-binary==2.9.9  # PostgreSQL (optional - install separately if needed)
+# Note: psycopg2-binary may not have wheels for Python 3.14 yet
+# If using PostgreSQL, install with: uv pip install psycopg2-binary
+
+# Vector Database & Embeddings
+chromadb==0.4.18
+sentence-transformers==2.2.2
+transformers==4.35.2
+torch==2.1.1  # CPU version, or use torch==2.1.1+cu118 for GPU
+
+# LLM Integration
+ollama-python==0.1.6
+anthropic==0.7.8  # Optional for Claude API
+openai==1.3.7  # Optional for OpenAI API
+
+# AI/ML
+scikit-learn==1.3.2
+numpy==1.24.3
+pandas==2.1.3
+
+# API Framework
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-multipart==0.0.6
+
+# Frontend
+streamlit==1.28.2
+plotly==5.18.0
+streamlit-chat==0.1.1
+
+# Utilities
+aiohttp==3.9.1
+requests==2.31.0
+tenacity==8.2.3  # Retry logic
+tqdm==4.66.1  # Progress bars
+python-dateutil==2.8.2
+jinja2==3.1.2  # Template engine for reports
+markdown==3.5.1  # Markdown parsing for PDF export
+
+# Security
+cryptography==41.0.7
+pyjwt==2.8.0
+
+# Logging & Monitoring
+loguru==0.7.2
+python-json-logger==2.0.7
+
+# Testing
+pytest==7.4.3
+pytest-asyncio==0.21.1
+pytest-cov==4.1.0
+pytest-mock==3.12.0
+httpx==0.25.2  # For testing FastAPI
+
+# Development
+black==23.12.0  # Code formatting
+flake8==6.1.0  # Linting
+mypy==1.7.1  # Type checking
+ipython==8.18.1  # Better REPL

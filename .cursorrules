@@ -1,0 +1,204 @@
+# Email Intelligence Project - Cursor Rules
+
+## Project Context
+You are building an AI-powered email intelligence system that:
+- Extracts emails from Gmail API
+- Categorizes and summarizes using AI
+- Provides RAG-based chat interface
+- Stores data in SQLite + ChromaDB
+- Uses Ollama (Llama 3.1) for local LLM
+
+## Technology Stack
+- **Backend**: Python 3.10+, FastAPI
+- **Database**: SQLite (metadata), ChromaDB (vectors)
+- **AI/ML**: sentence-transformers, Ollama, transformers
+- **Frontend**: Streamlit
+- **Gmail**: google-api-python-client
+
+## Code Style & Standards
+
+### Python Standards
+- Use type hints for all functions
+- Follow PEP 8 style guide
+- Use docstrings (Google style) for all classes/functions
+- Prefer async/await for I/O operations
+- Use Pydantic models for data validation
+
+### File Naming
+- Snake_case for files: `email_parser.py`
+- PascalCase for classes: `EmailParser`
+- snake_case for functions: `parse_email_content`
+
+### Error Handling
+- Always use try-except for external API calls
+- Log errors with proper context
+- Return meaningful error messages
+- Use custom exceptions when appropriate
+
+### Security
+- Never hardcode API keys or secrets
+- Use environment variables via python-dotenv
+- Store OAuth tokens encrypted
+- Add all sensitive files to .gitignore
+
+## Project-Specific Rules
+
+### Gmail API Integration
+- Always implement rate limiting (100ms between requests)
+- Use exponential backoff for retries
+- Batch requests when possible
+- Cache API responses where appropriate
+
+### Database Operations
+- Use SQLAlchemy ORM for SQLite
+- Always use context managers for DB sessions
+- Index frequently queried fields
+- Use transactions for multi-step operations
+
+### Vector Embeddings
+- Batch embeddings in groups of 32
+- Cache embeddings to avoid regeneration
+- Use persistent ChromaDB storage
+- Include metadata with all vectors
+
+### LLM Integration
+- Set temperature=0.7 for consistency
+- Limit context to 4K tokens max
+- Always include system prompts
+- Stream responses for better UX
+
+### Code Organization
+- Keep functions under 50 lines
+- One class per file (except small helpers)
+- Group related functions in modules
+- Use dependency injection
+
+## Development Workflow
+
+### When Writing New Code
+1. Create function signature with type hints first
+2. Write docstring explaining purpose
+3. Implement core logic
+4. Add error handling
+5. Add logging statements
+6. Write tests (if critical function)
+
+### When Debugging
+1. Check logs first
+2. Add print statements liberally
+3. Verify environment variables loaded
+4. Test API connections independently
+5. Validate data at each step
+
+### When Refactoring
+1. Ensure tests pass (if they exist)
+2. Refactor one function at a time
+3. Keep commits small and focused
+4. Update documentation
+
+## Common Patterns to Use
+
+### API Call Pattern
+```python
+import logging
+from typing import Optional
+import time
+
+logger = logging.getLogger(__name__)
+
+async def api_call_with_retry(
+    func,
+    max_retries: int = 3,
+    delay: float = 1.0
+) -> Optional[dict]:
+    """Execute API call with exponential backoff."""
+    for attempt in range(max_retries):
+        try:
+            result = await func()
+            return result
+        except Exception as e:
+            logger.warning(f"Attempt {attempt + 1} failed: {e}")
+            if attempt < max_retries - 1:
+                time.sleep(delay * (2 ** attempt))
+            else:
+                logger.error(f"All retries failed: {e}")
+                raise
+    return None
+```
+
+### Database Session Pattern
+```python
+from contextlib import contextmanager
+from sqlalchemy.orm import Session
+
+@contextmanager
+def get_db_session():
+    """Context manager for database sessions."""
+    session = SessionLocal()
+    try:
+        yield session
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
+    finally:
+        session.close()
+```
+
+### Environment Variables Pattern
+```python
+from pydantic_settings import BaseSettings
+
+class Settings(BaseSettings):
+    gmail_client_id: str
+    gmail_client_secret: str
+    database_url: str = "sqlite:///./emails.db"
+    chroma_persist_dir: str = "./data/chroma_data"
+    
+    class Config:
+        env_file = ".env"
+
+settings = Settings()
+```
+
+## Files to Auto-Generate
+
+When creating:
+- **Models**: Include __init__, __repr__, to_dict methods
+- **Services**: Include __init__, logging setup, error handling
+- **API endpoints**: Include FastAPI router, Pydantic schemas, docs
+- **Database models**: Include SQLAlchemy model, indexes, relationships
+
+## Testing Preferences
+- Use pytest for testing
+- Mock external APIs (Gmail, Ollama)
+- Test critical paths first (email parsing, categorization, search)
+- Aim for 70%+ coverage on core modules
+
+## Documentation
+- Update README.md when adding major features
+- Document environment variables in .env.example
+- Add inline comments for complex logic only
+- Keep API documentation up-to-date
+
+## Performance Priorities
+1. Database query optimization (indexes, query structure)
+2. Batch processing for embeddings
+3. Caching for frequent queries
+4. Lazy loading for large datasets
+
+## Priority Order for Development
+1. Gmail API authentication & extraction
+2. Database setup & storage
+3. Email categorization
+4. Embedding generation & ChromaDB
+5. RAG pipeline
+6. Streamlit interface
+7. Advanced features
+
+## Current Focus
+We are in the initial setup phase. Focus on:
+- Creating robust project structure
+- Setting up Gmail API authentication
+- Building email extraction pipeline
+- Database schema design

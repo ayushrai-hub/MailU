@@ -1,0 +1,87 @@
+version: '3.8'
+
+services:
+  mailu-api:
+    build: .
+    container_name: mailu-api
+    ports:
+      - "8080:8080"
+    environment:
+      - DATABASE_URL=sqlite:///./data/mailu.db
+      - LOG_LEVEL=INFO
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - CHROMA_PERSIST_DIR=./data/chroma_data
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+      - GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI:-http://localhost:8080/callback}
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./token.json.enc:/app/token.json.enc
+    depends_on:
+      chromadb:
+        condition: service_healthy
+    networks:
+      - mailu-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: mailu-chromadb
+    ports:
+      - "8000:8000"
+    volumes:
+      - chromadb-data:/chroma/chroma
+    networks:
+      - mailu-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/heartbeat"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+
+  streamlit:
+    build: .
+    container_name: mailu-streamlit
+    command: streamlit run app.py --server.port=8501 --server.address=0.0.0.0
+    ports:
+      - "8501:8501"
+    environment:
+      - DATABASE_URL=sqlite:///./data/mailu.db
+      - LOG_LEVEL=INFO
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      - CHROMA_PERSIST_DIR=./data/chroma_data
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    depends_on:
+      mailu-api:
+        condition: service_healthy
+      chromadb:
+        condition: service_healthy
+    networks:
+      - mailu-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+
+volumes:
+  chromadb-data:
+    driver: local
+
+networks:
+  mailu-network:
+    driver: bridge
