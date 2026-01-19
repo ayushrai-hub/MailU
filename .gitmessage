@@ -1,0 +1,21 @@
+# <type>(<scope>): <subject>
+#
+# <body>
+#
+# <footer>
+
+# Type: feat, fix, docs, style, refactor, test, chore
+# Scope: Component affected (auth, db, api, ui, etc.)
+# Subject: Brief description (imperative mood, no period)
+#
+# Body: Detailed explanation (wrap at 72 chars)
+# - What changed and why
+# - Any breaking changes
+#
+# Footer: Reference issues (Closes #123, Fixes #456)
+
+# Examples:
+# feat(auth): add OAuth token refresh mechanism
+# fix(db): resolve connection pool exhaustion
+# docs(api): update endpoint documentation
+# refactor(parser): simplify email parsing logic
